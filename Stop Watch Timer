@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stopwatch Web Application</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #4a00e0, #8e2de2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: white;
+        }
+        .stopwatch-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        .time-display {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            opacity: 0.8;
+        }
+        .start { background: #4CAF50; color: white; }
+        .pause { background: #f39c12; color: white; }
+        .reset { background: #e74c3c; color: white; }
+        .lap { background: #3498db; color: white; }
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        ul li {
+            background: rgba(255,255,255,0.2);
+            margin: 5px;
+            padding: 5px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stopwatch-container">
+        <h1>Stopwatch</h1>
+        <div class="time-display" id="time">00:00:00</div>
+        <button class="start" id="start">Start</button>
+        <button class="pause" id="pause">Pause</button>
+        <button class="reset" id="reset">Reset</button>
+        <button class="lap" id="lap">Lap</button>
+        <ul id="laps"></ul>
+    </div>
+
+    <script>
+        let startTime, updatedTime, difference = 0;
+        let timerInterval;
+        let running = false;
+
+        const timeDisplay = document.getElementById('time');
+        const lapsList = document.getElementById('laps');
+
+        function updateTime() {
+            updatedTime = Date.now() - startTime + difference;
+            let hours = Math.floor((updatedTime / (1000 * 60 * 60)) % 24);
+            let minutes = Math.floor((updatedTime / (1000 * 60)) % 60);
+            let seconds = Math.floor((updatedTime / 1000) % 60);
+
+            timeDisplay.textContent =
+                (hours < 10 ? "0" + hours : hours) + ":" +
+                (minutes < 10 ? "0" + minutes : minutes) + ":" +
+                (seconds < 10 ? "0" + seconds : seconds);
+        }
+
+        document.getElementById('start').addEventListener('click', () => {
+            if (!running) {
+                startTime = Date.now() - difference;
+                timerInterval = setInterval(updateTime, 1000);
+                running = true;
+            }
+        });
+
+        document.getElementById('pause').addEventListener('click', () => {
+            if (running) {
+                clearInterval(timerInterval);
+                difference = updatedTime;
+                running = false;
+            }
+        });
+
+        document.getElementById('reset').addEventListener('click', () => {
+            clearInterval(timerInterval);
+            running = false;
+            difference = 0;
+            timeDisplay.textContent = "00:00:00";
+            lapsList.innerHTML = "";
+        });
+
+        document.getElementById('lap').addEventListener('click', () => {
+            if (running) {
+                const lapTime = document.createElement('li');
+                lapTime.textContent = timeDisplay.textContent;
+                lapsList.appendChild(lapTime);
+            }
+        });
+    </script>
+
+</body>
+</html>
